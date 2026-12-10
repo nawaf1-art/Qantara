@@ -53,14 +53,14 @@ speech = [
 mesh = ["zeroconf>=0.150,<1"]
 # MCP client adapter + MCP voice server. mcp 2.x removed the streamable HTTP
 # client API the adapter uses; lift the cap with that migration.
-mcp = ["mcp>=1.28,<2", "httpx>=0.27,<1"]
+mcp = ["mcp>=1.30,<2", "httpx>=0.27,<1"]
 chatterbox = ["chatterbox-tts>=0.1.2,<1"]
 # Lightweight dependencies required by the repository's unit-test suite.
 # Real speech models and model downloads are intentionally excluded.
 test = [
     "httpx>=0.27,<1",
     "jsonschema>=4.23,<5",
-    "mcp>=1.28,<2",
+    "mcp>=1.30,<2",
     "numpy>=2.0,<3",
     "zeroconf>=0.150,<1",
 ]

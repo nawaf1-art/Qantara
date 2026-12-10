@@ -145,7 +145,7 @@ def _make_session_opener(
             from mcp.client.stdio import stdio_client
             from mcp.client.streamable_http import streamablehttp_client
         except ModuleNotFoundError as exc:
-            raise RuntimeError("mcp package is not installed; install mcp==1.28.*") from exc
+            raise RuntimeError("mcp package is not installed; install Qantara's mcp extra") from exc
 
         read_timeout = timedelta(seconds=timeout_seconds)
         if transport == "stdio":

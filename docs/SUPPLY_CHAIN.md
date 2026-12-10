@@ -7,7 +7,7 @@ Qantara combines ordinary Python packages, large ML wheels, speech/model artifac
 | Surface | Current safeguard | Remaining operator consideration |
 |---|---|---|
 | Base Python package | Narrow runtime dependency range in `pyproject.toml`; CI strictly audits the resolved third-party base set | Normal package installs resolve compatible releases at install time |
-| Optional extras | Minimum versions with major-version caps (for example `zeroconf>=0.150,<1`, `mcp>=1.28,<2`) so Qantara can share an environment with other tools; exact versions live only in the lock files | Dependabot ignores `mcp` major versions until the MCP 2.x client migration |
+| Optional extras | Minimum versions with major-version caps (for example `zeroconf>=0.150,<1`, `mcp>=1.30,<2`) so Qantara can share an environment with other tools; exact versions live only in the lock files | Dependabot ignores `mcp` major versions until the MCP 2.x client migration |
 | Development/test tools | Exact versions in the `dev` extra and CI (`build`, `ruff`, `twine`, `pip-audit`), synchronized with `.pre-commit-config.yaml`; CI upgrades to a reviewed `pip` version before installing | Update intentionally through reviewed dependency PRs |
 | Full native speech lock | Generated, version-and-hash locked `gateway/transport_spike/requirements.txt` covering CPython 3.11/3.12 on Linux x86_64/aarch64, Windows amd64 and macOS arm64 | Regenerate with `scripts/lock_requirements.py`; CI runs `scripts/check_lock_hashes.py` |
 | Docker Python/ML lock | Same lock as `ops/docker/requirements.txt`; pip uses `--require-hashes`; the image is built and smoke-tested on amd64 and arm64 in CI | Regenerate with `scripts/lock_requirements.py` |
@@ -16,6 +16,8 @@ Qantara combines ordinary Python packages, large ML wheels, speech/model artifac
 | spaCy English model in Docker | Exact model release URL and SHA256 fragment | Review compatibility when spaCy changes |
 | Ollama container | `ollama/ollama:0.32.3` plus its reviewed multi-architecture manifest digest | Review and update the tag and digest together; Dependabot may propose digest refreshes |
 | GitHub Actions | Every third-party Action invocation is pinned to a full commit SHA with a version comment | Dependabot proposes reviewed updates |
+
+Both runtime locks inherit the [reviewed minimum versions](../ops/docker/security-constraints.in) for transitive dependencies. After regenerating the locks, check the exact selected versions against current advisories as well as verifying their wheel hashes.
 
 ## Model downloads
 
