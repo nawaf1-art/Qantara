@@ -51,6 +51,7 @@ class _FakeOpenAIServer:
         self.payloads: list[dict] = []
         self.models = [{"id": "test-model"}]
         self.reply_chunks: list[bytes] = [_sse("Sure."), b"data: [DONE]\n\n"]
+        self.invalid_parameter = False
         self.context_chars: int | None = None
         self.header_delay = 0.0
         self.server: TestServer | None = None
@@ -61,6 +62,8 @@ class _FakeOpenAIServer:
     async def chat_handler(self, request: web.Request) -> web.StreamResponse:
         payload = await request.json()
         self.payloads.append(payload)
+        if self.invalid_parameter:
+            return web.json_response({"error": {"message": "Unsupported parameter: max_tokens"}}, status=400)
         if self.context_chars is not None:
             size = sum(len(message["content"]) for message in payload["messages"])
             if size > self.context_chars:
@@ -195,11 +198,13 @@ class ReasoningFilterTests(OpenAIAuditTestBase):
         self.assertEqual(len(activities), 1)
         self.assertEqual(events[-1]["type"], "turn_completed")
 
-    async def test_stream_starting_inside_reasoning_is_learned_for_later_turns(self) -> None:
+    async def test_closing_only_reasoning_is_withheld_on_every_turn(self) -> None:
         session = await self.adapter.start_or_resume_session()
-        # First turn reveals the template style via a stray closing tag.
-        self.fake.reply_chunks = [_sse("plan it"), _sse("</think>"), _sse("First answer."), b"data: [DONE]\n\n"]
+        # The very first turn must already be safe for speech.
+        self.fake.reply_chunks = [_sse("plan it"), _sse("</th"), _sse("ink>"), _sse("First answer."), b"data: [DONE]\n\n"]
         first = await self._turn(session, "one")
+        self.assertEqual([e["text"] for e in first if e["type"] == "assistant_text_delta"], ["First answer."])
+        self.assertEqual(first[-2], {"type": "assistant_text_final", "text": "First answer."})
         self.assertEqual(first[-1]["type"], "turn_completed")
         self.assertEqual(self.adapter._sessions[session][-1]["content"], "First answer.")
 
@@ -211,6 +216,24 @@ class ReasoningFilterTests(OpenAIAuditTestBase):
         second = await self._turn(session, "two")
         deltas = "".join(event["text"] for event in second if event["type"] == "assistant_text_delta")
         self.assertEqual(deltas, "Second answer.")
+
+    async def test_truncated_ambiguous_prefix_is_never_spoken(self) -> None:
+        self.fake.reply_chunks = [
+            _sse("ambiguous prefix"),
+            b'data: {"choices":[{"delta":{},"finish_reason":"length"}]}\n\n',
+        ]
+        session = await self.adapter.start_or_resume_session()
+        events = await self._turn(session, "hello")
+        self.assertEqual([event["type"] for event in events], ["turn_failed"])
+        self.assertEqual(len(self.adapter._sessions[session]), 1)
+
+    async def test_ambiguous_prefix_obeys_output_limit(self) -> None:
+        self.fake.reply_chunks = [_sse("1234"), _sse("5678"), b"data: [DONE]\n\n"]
+        session = await self.adapter.start_or_resume_session()
+        with patch("adapters.openai_compatible.MAX_ASSISTANT_TEXT_CHARS", 7):
+            events = await self._turn(session, "hello")
+        self.assertEqual([event["type"] for event in events], ["turn_failed"])
+        self.assertIn("limit", events[0]["message"])
 
     async def test_reasoning_start_can_be_forced(self) -> None:
         self.adapter.reasoning_start = "inside"
@@ -329,6 +352,17 @@ class ContextBudgetTests(OpenAIAuditTestBase):
         history = self.adapter._sessions[session]
         self.assertEqual(history[0]["role"], "system")
         self.assertEqual(history[1]["role"], "user")
+
+    async def test_invalid_parameter_preserves_exchange_and_is_not_retried(self) -> None:
+        session = await self.adapter.start_or_resume_session()
+        await self._turn(session, "first question")
+        committed = list(self.adapter._sessions[session])
+        self.assertEqual(len(committed), 3)
+        self.fake.invalid_parameter = True
+        events = await self._turn(session, "second question")
+        self.assertEqual(events, [{"type": "turn_failed", "message": "Unsupported parameter: max_tokens"}])
+        self.assertEqual(len(self.fake.payloads), 2)
+        self.assertEqual(self.adapter._sessions[session], committed)
 
     async def test_context_overflow_without_history_fails_once(self) -> None:
         self.fake.context_chars = 5

@@ -56,7 +56,12 @@ MAX_PENDING_TURNS = 256
 REASONING_START_MODES = ("auto", "inside", "outside")
 
 _CONTEXT_OVERFLOW_STATUSES = frozenset({400, 413, 422})
-_CONTEXT_OVERFLOW_RE = re.compile(r"context|tokens?\b|prompt is too long", re.IGNORECASE)
+_CONTEXT_OVERFLOW_RE = re.compile(
+    r"\b(?:prompt (?:is )?too long|context (?:window|length|size) exceeded|context overflow"
+    r"|exceeds? (?:the )?(?:available |maximum |model's )?context (?:window|length|size)"
+    r"|maximum context length is \d+ tokens.{0,80}\b(?:requested|resulted in))\b",
+    re.IGNORECASE,
+)
 
 
 def _normalize_base_url(raw: str) -> str:
@@ -87,8 +92,20 @@ def _normalize_error(body: str) -> str:
     return body.strip() or "unknown error"
 
 
-def _is_context_overflow(status: int, message: str) -> bool:
-    return status in _CONTEXT_OVERFLOW_STATUSES and bool(_CONTEXT_OVERFLOW_RE.search(message))
+def _is_context_overflow(status: int, body: str) -> bool:
+    if status not in _CONTEXT_OVERFLOW_STATUSES:
+        return False
+    try:
+        data = json.loads(body)
+    except ValueError:
+        data = None
+    error = data.get("error") if isinstance(data, dict) else None
+    if isinstance(error, dict) and any(
+        error.get(key) in ("context_length_exceeded", "exceed_context_size_error")
+        for key in ("code", "type")
+    ):
+        return True
+    return bool(_CONTEXT_OVERFLOW_RE.search(_normalize_error(body)))
 
 
 def _extract_answer_delta(delta: object) -> tuple[str, bool]:
@@ -180,9 +197,6 @@ class OpenAICompatibleAdapter(RuntimeAdapter):
         self._turn_context_prompts: dict[str, str] = {}  # transient, never persisted
         self._active_responses: dict[str, aiohttp.ClientResponse] = {}
         self._active_clients: dict[str, aiohttp.ClientSession] = {}
-        # Models observed to start their output inside reasoning (only a
-        # closing </think> tag appears), learned when reasoning_start=auto.
-        self._reasoning_prefix_models: set[str] = set()
         # Detected /v1 prefix (auto-probed on first use)
         self._api_prefix: str | None = None
 
@@ -384,10 +398,8 @@ class OpenAICompatibleAdapter(RuntimeAdapter):
             url = f"{self.base_url}{prefix}/chat/completions"
             context_prompt = self._turn_context_prompts.get(turn_handle, "")
 
-            start_inside = self.reasoning_start == "inside" or (
-                self.reasoning_start == "auto" and model in self._reasoning_prefix_models
-            )
-            tag_filter = ReasoningTagFilter(start_inside=start_inside)
+            tag_filter = ReasoningTagFilter(start_inside=self.reasoning_start != "outside")
+            content_chars = 0
             timeout = aiohttp.ClientTimeout(
                 sock_connect=self.timeout_connect,
                 sock_read=self.timeout_first_token,
@@ -426,14 +438,14 @@ class OpenAICompatibleAdapter(RuntimeAdapter):
                             if self._is_cancelled(turn_handle):
                                 break
                             if resp.status >= 400:
-                                message = _normalize_error(await read_bounded_response_text(resp))
+                                body = await read_bounded_response_text(resp)
                                 if (
                                     attempt == 0
-                                    and _is_context_overflow(resp.status, message)
+                                    and _is_context_overflow(resp.status, body)
                                     and self._drop_oldest_exchange(session_handle)
                                 ):
                                     continue
-                                failure = message
+                                failure = _normalize_error(body)
                                 break
 
                             async for event in iter_sse_json_objects(resp.content):
@@ -453,20 +465,19 @@ class OpenAICompatibleAdapter(RuntimeAdapter):
                                 if isinstance(choice.get("finish_reason"), str):
                                     finish_reason = choice["finish_reason"]
                                 content, field_reasoning = _extract_answer_delta(choice.get("delta", {}))
+                                content_chars += len(content)
+                                if content_chars > MAX_ASSISTANT_TEXT_CHARS:
+                                    stream_error = "assistant output exceeded the configured limit"
+                                    break
                                 visible = tag_filter.feed(content) if content else ""
                                 if tag_filter.saw_stray_close and not stray_close_seen:
                                     # Everything before the stray tag was reasoning.
                                     stray_close_seen = True
                                     clean_response = ""
-                                    if self.reasoning_start == "auto":
-                                        self._reasoning_prefix_models.add(model)
                                 if (field_reasoning or tag_filter.saw_reasoning) and not reasoning_announced:
                                     reasoning_announced = True
                                     yield make_activity_event("thinking", "Thinking")
                                 if visible:
-                                    if len(full_response) + len(visible) > MAX_ASSISTANT_TEXT_CHARS:
-                                        stream_error = "assistant output exceeded the configured limit"
-                                        break
                                     full_response += visible
                                     clean_response += visible
                                     yield {"type": "assistant_text_delta", "text": visible}
@@ -486,7 +497,7 @@ class OpenAICompatibleAdapter(RuntimeAdapter):
                 yield {"type": "turn_failed", "message": failure or stream_error}
                 return
 
-            tail = tag_filter.flush()
+            tail = tag_filter.flush(truncated=finish_reason == "length")
             if tail:
                 full_response += tail
                 clean_response += tail

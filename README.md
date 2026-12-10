@@ -158,7 +158,7 @@ When `QANTARA_AUTH_TOKEN` is set, use `Authorization: Bearer <token>`. Request b
 Qantara is designed for loopback or a trusted LAN, not direct public-internet exposure.
 
 - Native and Docker entry points bind to loopback by default.
-- Without `QANTARA_AUTH_TOKEN` the gateway fails closed: it answers only requests whose `Host` is `localhost`, a loopback address, or a `QANTARA_ALLOWED_HOSTS` entry. Every other request gets HTTP 421 with `code: "lan_access_requires_token"`, including a reverse proxy that forwards `Host: qantara.local` and Docker accessed by LAN IP.
+- Without `QANTARA_AUTH_TOKEN` the gateway fails closed: it answers loopback connections with a loopback `Host`, plus requests matching an explicit `QANTARA_ALLOWED_HOSTS` entry. Every other request gets HTTP 421 with `code: "lan_access_requires_token"`, including a reverse proxy that forwards `Host: qantara.local` and Docker accessed by LAN IP.
 - Set a strong `QANTARA_AUTH_TOKEN` before LAN exposure; use a separate `QANTARA_ADMIN_TOKEN` for administrative diagnostics. Browser logins are server-side sessions (12 h by default) that logout revokes, and repeated wrong credentials are rate-limited.
 - Browser microphone access from another device requires HTTPS/WSS. Follow the documented Caddy/local-certificate path.
 - Browser-origin checks compare host and port, and cross-site `/api/*` requests are refused. With a token set, Host-header checks allow loopback, private IPs, and conventional LAN names; custom internal DNS names can be added with `QANTARA_ALLOWED_HOSTS`.

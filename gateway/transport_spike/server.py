@@ -90,7 +90,7 @@ def create_app(
     if _is_non_loopback_bind(bind_host) and auth_token is None:
         LOGGER.warning(
             "qantara gateway is configured to listen on %s without QANTARA_AUTH_TOKEN; "
-            "only loopback Host headers (plus QANTARA_ALLOWED_HOSTS) are accepted, so "
+            "only loopback peers with loopback Host headers (plus QANTARA_ALLOWED_HOSTS) are accepted, so "
             "LAN clients receive 421 until you set a strong QANTARA_AUTH_TOKEN",
             bind_host or "all interfaces",
         )

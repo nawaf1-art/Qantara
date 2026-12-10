@@ -62,7 +62,7 @@ _DNS_RESOLVE_TIMEOUT_S = 3.0
 _TRUTHY = frozenset({"1", "true", "yes", "on"})
 LAN_ACCESS_REQUIRES_TOKEN_MESSAGE = (
     "Set QANTARA_AUTH_TOKEN to allow LAN access. Without a token this gateway "
-    "only answers loopback Host names (localhost, 127.0.0.1, ::1) and hosts "
+    "only accepts loopback connections with a loopback Host, or hosts "
     "listed in QANTARA_ALLOWED_HOSTS."
 )
 
@@ -1417,7 +1417,7 @@ def _host_rejection(request: web.Request) -> web.Response | None:
     """Validate the Host header (DNS-rebinding / reverse-proxy guard).
 
     Without QANTARA_AUTH_TOKEN the gateway fails closed: only loopback Host
-    names and QANTARA_ALLOWED_HOSTS entries are served. This covers both the
+    names from loopback peers and QANTARA_ALLOWED_HOSTS entries are served. This covers both the
     documented loopback reverse proxy (which forwards a LAN Host such as
     ``qantara.local``) and DNS rebinding of a local browser onto the
     loopback gateway. With a token, private-LAN hosts are accepted too.
@@ -1426,9 +1426,12 @@ def _host_rejection(request: web.Request) -> web.Response | None:
     if authority is None:
         return web.json_response({"error": "request host rejected"}, status=421)
     host, _ = authority
-    if host in _configured_allowed_hosts() or _is_loopback_host(host):
+    if host in _configured_allowed_hosts():
         return None
-    if request.app.get(AUTH_TOKEN_KEY) is None:
+    has_token = request.app.get(AUTH_TOKEN_KEY) is not None
+    if _is_loopback_host(host) and (has_token or _is_loopback_host(request.remote or "")):
+        return None
+    if not has_token:
         return web.json_response(
             {
                 "error": LAN_ACCESS_REQUIRES_TOKEN_MESSAGE,

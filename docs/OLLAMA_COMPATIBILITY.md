@@ -30,9 +30,10 @@ Models that put reasoning inline as `<think>...</think>` in the content stream
 are handled too: the adapter strips the block before anything is spoken and
 reports it once as a `thinking` activity. `QANTARA_OPENAI_REASONING_START`
 controls the edge case of a stream that starts inside a reasoning block
-without an opening tag: `auto` learns it per model after seeing a closing
-`</think>` with no opening tag, `inside` always assumes it, and `outside`
-never does.
+without an opening tag. Both `auto` and `inside` hold an ambiguous prefix on
+every turn. A closing tag discards it and the answer then streams normally.
+An entirely untagged answer is released at completion. For a backend known
+to start outside inline reasoning, `outside` streams plain text immediately.
 
 ## Timeouts and health
 

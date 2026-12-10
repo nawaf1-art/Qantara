@@ -199,6 +199,7 @@ class ReasoningTagFilter:
     """
 
     def __init__(self, *, start_inside: bool = False) -> None:
+        self._leading_parts: list[str] = []
         self._state = "leading" if start_inside else "outside"
         self._buffer = ""
         self._strip_leading_whitespace = False
@@ -242,16 +243,26 @@ class ReasoningTagFilter:
             match = _REASONING_TAG_RE.search(self._buffer)
             if self._state == "leading":
                 if match is None:
-                    break  # hold until a closing tag or the end of the stream
+                    partial = _partial_tag_start(self._buffer, _REASONING_TAGS)
+                    if partial < 0:
+                        self._leading_parts.append(self._buffer)
+                        self._buffer = ""
+                    else:
+                        if partial:
+                            self._leading_parts.append(self._buffer[:partial])
+                        self._buffer = self._buffer[partial:]
+                    break
                 before = self._buffer[: match.start()]
                 self._buffer = self._buffer[match.end():]
                 if match.group(1):
                     self._close_block()
                 else:
+                    before = "".join(self._leading_parts) + before
                     if before.strip():
                         # Visible text came first: it was not a reasoning prefix.
                         self._emit(before, out)
                     self._open_block()
+                self._leading_parts.clear()
                 continue
 
             if match is None:
@@ -276,9 +287,15 @@ class ReasoningTagFilter:
                 self._open_block()
         return "".join(out)
 
-    def flush(self) -> str:
+    def flush(self, *, truncated: bool = False) -> str:
         """Return any held text at the end of the stream."""
         held, self._buffer = self._buffer, ""
+        if self._state == "leading":
+            if truncated:
+                self._leading_parts.clear()
+                return ""
+            held = "".join(self._leading_parts) + held
+            self._leading_parts.clear()
         if self._state == "inside" or not held:
             return ""
         out: list[str] = []

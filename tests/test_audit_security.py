@@ -17,7 +17,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
-from aiohttp.test_utils import TestClient, TestServer
+from aiohttp.test_utils import TestClient, TestServer, make_mocked_request
 
 from adapters.base import AdapterConfig
 from gateway.transport_spike import http_api
@@ -128,6 +128,22 @@ class NoTokenHostPolicyTests(_GatewayCase):
                 self.assertEqual(resp.status, 421)
                 body = await resp.json()
                 self.assertIn("Set QANTARA_AUTH_TOKEN to allow LAN access", body["error"])
+
+    async def test_loopback_authority_requires_loopback_peer(self) -> None:
+        request = make_mocked_request("GET", "/", headers={"Host": "localhost"}, app=self.app)
+        for peer in ("127.0.0.2", "::1", "::ffff:127.0.0.1"):
+            with self.subTest(peer=peer):
+                self.assertIsNone(http_api._host_rejection(request.clone(remote=peer)))
+        for peer in ("192.0.2.1", "2001:db8::1", ""):
+            with self.subTest(peer=peer):
+                result = http_api._host_rejection(request.clone(remote=peer))
+                self.assertIsNotNone(result)
+                self.assertEqual(result.status, 421)
+
+    async def test_explicitly_allowed_authority_accepts_remote_peer(self) -> None:
+        with patch.dict(os.environ, {"QANTARA_ALLOWED_HOSTS": "kitchen.lan"}):
+            request = make_mocked_request("GET", "/", headers={"Host": "kitchen.lan"}, app=self.app)
+            self.assertIsNone(http_api._host_rejection(request.clone(remote="192.0.2.1")))
 
     async def test_caddy_shaped_request_fails_closed_without_token(self) -> None:
         headers = {

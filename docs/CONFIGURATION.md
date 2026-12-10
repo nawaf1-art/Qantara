@@ -10,7 +10,7 @@ Native and Docker deployments bind the browser gateway to loopback by default:
 127.0.0.1:8765
 ```
 
-Without `QANTARA_AUTH_TOKEN` the gateway fails closed: it serves only requests whose `Host` is `localhost`, an address in `127.0.0.0/8`, `::1`, or an exact `QANTARA_ALLOWED_HOSTS` entry. Every other request gets HTTP 421 with a JSON body containing `"code": "lan_access_requires_token"`. This applies to a reverse proxy that forwards a LAN `Host` (the Caddy setup forwards `Host: qantara.local`) and to Docker opened by its LAN IP. The Python SDK logs a warning when `VoiceGateway(host=...)` binds a non-loopback interface without a token.
+Without `QANTARA_AUTH_TOKEN` the gateway fails closed: it requires a loopback connection peer and a loopback `Host` (`localhost`, `127.0.0.0/8`, or `::1`). An exact `QANTARA_ALLOWED_HOSTS` entry explicitly permits remote connections for that host. Every other request gets HTTP 421 with a JSON body containing `"code": "lan_access_requires_token"`. This applies to a reverse proxy that forwards a LAN `Host` (the Caddy setup forwards `Host: qantara.local`) and to Docker opened by its LAN IP. The Python SDK logs a warning when `VoiceGateway(host=...)` binds a non-loopback interface without a token.
 
 Expose Qantara to another device only with a trusted-LAN plan, HTTPS/WSS, certificate trust, and a strong auth token. Do not publish the gateway directly to the internet.
 
@@ -116,7 +116,7 @@ Recommended for Ollama and other local `/v1/chat/completions` servers:
 | `QANTARA_OPENAI_TIMEOUT_CONNECT` | `5` | Connect/probe timeout in seconds |
 | `QANTARA_OPENAI_TIMEOUT_FIRST_TOKEN` | `30` | Seconds to wait for the first token and for each later read of the stream |
 | `QANTARA_OPENAI_REASONING_EFFORT` | unset | Optional compatible-server control; `none` can reduce voice latency where supported |
-| `QANTARA_OPENAI_REASONING_START` | `auto` | Inline `<think>` handling: `auto`, `inside` (the stream starts inside a reasoning block), or `outside`. Reasoning is never spoken |
+| `QANTARA_OPENAI_REASONING_START` | `auto` | Inline `<think>` handling: `auto`, `inside` (the stream starts inside a reasoning block), or `outside`. Auto holds ambiguous untagged text until the stream completes |
 | `QANTARA_OPENAI_MAX_TOKENS` | `512` | `max_tokens` sent per reply; `0` omits it |
 | `QANTARA_OPENAI_HISTORY_CHAR_BUDGET` | `8000` | Character budget for retained history, trimmed in whole user/assistant exchanges. A context-length rejection drops the oldest exchange and retries once |
 | `QANTARA_OPENAI_MAX_SESSIONS` | `64` | LRU-bounded adapter session histories |

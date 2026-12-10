@@ -40,7 +40,7 @@ Qantara is a local-first voice gateway. The following are in scope:
 
 These are the boundaries a report should be measured against (see [docs/CONFIGURATION.md](docs/CONFIGURATION.md) for every setting):
 
-- **No token, no LAN.** Without `QANTARA_AUTH_TOKEN` the gateway answers only `localhost`, `127.0.0.0/8`, `::1`, and `QANTARA_ALLOWED_HOSTS` `Host` values; everything else gets HTTP 421 `lan_access_requires_token`. With a token, private-LAN hosts are accepted too.
+- **No token, no LAN.** Without `QANTARA_AUTH_TOKEN` the gateway requires both a loopback peer and a loopback `Host`, except for explicitly configured `QANTARA_ALLOWED_HOSTS` entries; everything else gets HTTP 421 `lan_access_requires_token`. With a token, private-LAN hosts are accepted too.
 - **Tokens.** Gateway, admin, and mesh tokens must be at least 24 characters; tokens containing whitespace or control characters are rejected at startup. Tokens are compared in constant time as UTF-8 bytes.
 - **Browser sessions.** Each login creates a server-side session (default lifetime 12 h, at most 256, lost on restart) referenced by an HttpOnly, SameSite cookie; logout revokes it. More than 10 distinct wrong credentials per minute from one client get HTTP 429 with `Retry-After`.
 - **Cross-site requests.** Origin must match the request authority (or `QANTARA_ALLOWED_ORIGINS`) for `/ws`, state-changing requests, and backend discovery; `/api/*` requests labelled `Sec-Fetch-Site: cross-site` are refused. Pages carry a CSP with `connect-src 'self'`.
