@@ -106,6 +106,8 @@ class OpenAICompatibleStreamingTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.last_request_payload["reasoning_effort"], "none")
 
     async def test_cancelled_connection_error_is_acknowledged_and_rolled_back(self) -> None:
+        self.adapter.reasoning_start = "outside"  # Known plain-text backend streams immediately.
+
         async def interrupted_stream(_):
             yield {"choices": [{"delta": {"content": "partial"}}]}
             raise aiohttp.ClientConnectionError("response closed by cancellation")
