@@ -4,7 +4,7 @@ All notable changes to Qantara are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) once it reaches `1.0.0`. Until then, minor versions may include breaking changes — see the release notes on each tag.
 
-## [0.4.0] - Unreleased
+## [0.4.0] - 2026-12-11
 
 Remediation release for the 2026-09-24 platform audit. It contains breaking changes; read **Upgrade Notes** before upgrading. See also the [0.4.0 release notes](docs/RELEASE_NOTES_0.4.0.md).
 
@@ -90,7 +90,7 @@ Remediation release for the 2026-09-24 platform audit. It contains breaking chan
 - **Default TTS is `auto`.** Installs that set nothing now prefer Kokoro (and route Arabic to Piper when installed) instead of Piper. Set `QANTARA_TTS_PROVIDER=piper` to keep the old behavior. For Arabic speech output install `piper-tts` and run `scripts/fetch_piper_voices.sh`; the Docker image does not include Piper.
 - **Custom session backends** that stay silent for more than 90 s must send keep-alive activity or raise `QANTARA_BACKEND_IDLE_TIMEOUT`; `QANTARA_BACKEND_TIMEOUT` no longer bounds the event stream.
 - Browser logins are lost when the gateway restarts; users sign in again.
-- `0.4.0` is not yet tagged or published; the latest published GitHub Release is `v0.3.1`. PyPI remains out of scope.
+- The wheel, source archive, and verification assets are available from the [v0.4.0 GitHub Release](https://github.com/nawaf1-art/Qantara/releases/tag/v0.4.0).
 
 ## [0.3.1] - 2026-08-09
 

@@ -143,8 +143,7 @@ QANTARA_ADAPTER=session_gateway_http QANTARA_BACKEND_BASE_URL=http://127.0.0.1:1
 
 ## Current State
 
-Version: `0.4.0` (current source; the `v0.4.0` GitHub Release is not yet
-published, and `v0.3.1` is the latest published release) — remediation of the
+Version: `0.4.0` (current source and latest published GitHub Release) — remediation of the
 2026-09-24 platform audit: whole-utterance STT capture, language-routed TTS
 (`auto` default), visible backend failures and idle-timeout streaming, per-turn
 cancellation ownership, a fail-closed no-token LAN policy, mesh safety fixes,

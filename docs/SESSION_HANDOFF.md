@@ -30,7 +30,7 @@ Use these documents for present work:
 - [`docs/FEATURES.md`](FEATURES.md) — shipped/experimental/planned status
 - [`ARCHITECTURE.md`](../ARCHITECTURE.md) — current architecture and trust boundaries
 - [`docs/CONFIGURATION.md`](CONFIGURATION.md) — current environment and limits
-- [`docs/RELEASE_NOTES_0.3.1.md`](RELEASE_NOTES_0.3.1.md) — current release notes
+- [`docs/RELEASE_NOTES_0.4.0.md`](RELEASE_NOTES_0.4.0.md) — current release notes
 - [`CHANGELOG.md`](../CHANGELOG.md) — version history
 - [`ROADMAP.md`](../ROADMAP.md) — future direction
 - [`docs/DOCUMENTATION_GOVERNANCE.md`](DOCUMENTATION_GOVERNANCE.md) — source-of-truth rules
