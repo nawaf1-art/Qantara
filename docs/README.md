@@ -2,7 +2,7 @@
 
 Current source and published release line: `0.4.0`.
 
-Qantara `0.4.0` is the current source version. Its GitHub Release (wheel, source archive, checksums, SPDX SBOM, and validation evidence) is created only by the owner-controlled [release process](RELEASE_PROCESS.md); until the `v0.4.0` release is published, the latest published GitHub Release is `v0.3.1`. Qantara is not published to PyPI. The [documentation governance](DOCUMENTATION_GOVERNANCE.md) file defines authority, document classes, and the completeness gate.
+[Qantara v0.4.0](https://github.com/nawaf1-art/Qantara/releases/tag/v0.4.0) includes the wheel, source archive, checksums, SPDX SBOM, and validation record. See the [release process](RELEASE_PROCESS.md) for how these assets are verified. The [documentation governance](DOCUMENTATION_GOVERNANCE.md) file defines authority, document classes, and the completeness gate.
 
 ## Start here
 

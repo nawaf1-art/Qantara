@@ -1,11 +1,11 @@
 # Qantara 0.4.0 Release Notes
 
 > [!NOTE]
-> `0.4.0` is the current source version. It is not yet tagged or published; the `v0.4.0` GitHub Release and its evidence are created by the owner-controlled [release process](RELEASE_PROCESS.md). Until then the latest published release is `v0.3.1`. Qantara is not published to PyPI.
+> [Qantara v0.4.0](https://github.com/nawaf1-art/Qantara/releases/tag/v0.4.0) was published on December 11, 2026. The release page contains the packages, checksums, SPDX SBOM, and validation record.
 
 Qantara `0.4.0` fixes the problems found by the 2026-09-24 platform audit. The core voice path now does what the documentation says: long questions are transcribed whole, backend failures are visible instead of silent, long answers are no longer cut off at 30 seconds, interruptions produce one clean result, and Arabic replies are spoken by an Arabic voice (or reported, never misread). It also closes several LAN exposure gaps and removes the Home Assistant Wyoming bridge, which could not work. Several of these changes are breaking; read the upgrade notes.
 
-The full list is in the [changelog](../CHANGELOG.md#040---unreleased).
+The full list is in the [changelog](../CHANGELOG.md#040---2026-12-11).
 
 ## Highlights
 
@@ -48,4 +48,4 @@ The WebSocket PCM transport, the adapter interface (`adapters/base.py`), and the
 
 ## Validation evidence
 
-Once published, the GitHub Release is the canonical evidence bundle for this version. It attaches the wheel and source archive built by the tag-only workflow together with `SHA256SUMS`, an SPDX SBOM generated from a clean install of the wheel, and `release-validation.json`; GitHub also records provenance attestations for those artifacts. Verify downloads against the attached checksums and confirm that the release tag resolves to the commit recorded in the validation file.
+The GitHub Release is the canonical evidence bundle for this version. It attaches the wheel and source archive built by the tag-only workflow together with `SHA256SUMS`, an SPDX SBOM generated from a clean install of the wheel, and `release-validation.json`; GitHub also records provenance attestations for those artifacts. Verify downloads against the attached checksums and confirm that the release tag resolves to the commit recorded in the validation file.

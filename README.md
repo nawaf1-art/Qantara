@@ -72,7 +72,7 @@ ollama pull qwen3.5:2b
 
 The [installation guide](docs/INSTALLATION_AND_FIRST_RUN_GUIDE.md#extras-reference) is the authoritative extras/platform matrix.
 
-Qantara is not published to PyPI in this release line. `0.4.0` is the current source version; its `v0.4.0` GitHub Release is prepared by the owner-controlled release process and, once published, contains the validated wheel, source archive, `SHA256SUMS`, SPDX SBOM, and `release-validation.json`. Until then, the latest published GitHub Release is `v0.3.1`. Verify the downloaded artifact, then install the wheel directly:
+The latest release, [Qantara v0.4.0](https://github.com/nawaf1-art/Qantara/releases/tag/v0.4.0), includes the validated wheel, source archive, checksums, SPDX SBOM, and validation record. Qantara is not published to PyPI in this release line. Verify the wheel against `SHA256SUMS` before installing it.
 
 ```bash
 python -m pip install \

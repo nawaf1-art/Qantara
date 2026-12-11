@@ -13,7 +13,7 @@ Browser microphone access works on `localhost` or a secure HTTPS origin. Another
 
 ## Distribution status
 
-Qantara is distributed as GitHub Releases, not on PyPI. `0.4.0` is the current source version; its `v0.4.0` GitHub Release is created by the owner-controlled [release process](RELEASE_PROCESS.md), and until it is published the latest published release is `v0.3.1`. A release contains:
+Qantara distributes its Python packages through GitHub Releases. [Qantara v0.4.0](https://github.com/nawaf1-art/Qantara/releases/tag/v0.4.0) is the latest published release. Its verification bundle includes the following:
 
 - `qantara-0.4.0-py3-none-any.whl`
 - `qantara-0.4.0.tar.gz`
@@ -133,7 +133,7 @@ The script downloads from a fixed `rhasspy/piper-voices` revision into `models/p
 
 ## Option 3: Published GitHub Release wheel
 
-Download the wheel and `SHA256SUMS` from the `v0.4.0` release (or `v0.3.1`, the latest published release until `v0.4.0` is published). Verify the wheel checksum before installation. The release validation file records the source commit used to build the attached artifacts.
+Download the wheel and `SHA256SUMS` from [Qantara v0.4.0](https://github.com/nawaf1-art/Qantara/releases/tag/v0.4.0). Verify the wheel checksum before installation. The release validation file records the source commit used to build the attached artifacts.
 
 Install the base wheel directly:
 
