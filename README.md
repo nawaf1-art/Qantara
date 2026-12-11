@@ -72,7 +72,7 @@ ollama pull qwen3.5:2b
 
 The [installation guide](docs/INSTALLATION_AND_FIRST_RUN_GUIDE.md#extras-reference) is the authoritative extras/platform matrix.
 
-The latest release, [Qantara v0.4.0](https://github.com/nawaf1-art/Qantara/releases/tag/v0.4.0), includes the validated wheel, source archive, checksums, SPDX SBOM, and validation record. GitHub Releases is the package distribution channel. Verify the wheel against `SHA256SUMS` before installing it.
+The latest release, [Qantara v0.4.0](https://github.com/nawaf1-art/Qantara/releases/tag/v0.4.0), includes the validated wheel, source archive, checksums, SPDX SBOM, and validation record. Qantara is not published to PyPI in this release line. Verify the wheel against `SHA256SUMS` before installing it.
 
 ```bash
 python -m pip install \
