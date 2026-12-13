@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling==1.32.0"]
+requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [project]
@@ -66,9 +66,9 @@ test = [
 ]
 # Maintainer tooling; keep in sync with .github/workflows and pre-commit.
 dev = [
-    "build==1.6.0",
+    "build==1.6.1",
     "pip-audit==2.10.1",
-    "ruff==0.16.5",
+    "ruff==0.17.6",
     "twine==7.0.0",
 ]
 
